@@ -1,0 +1,153 @@
+#################################################
+# Fascio di protoni policromatico per produrre SOBP
+# Direzione lungo +X, punto di emissione fuori dal phantom
+# Obiettivo: misurare la dose assorbita in profondità
+#################################################
+
+# Verbosità
+/control/verbose 1
+/run/verbose 1
+/event/verbose 0
+/tracking/verbose 0
+
+# Aggiunta della fisica 
+
+/Physics/addPhysics BNCT
+
+/run/numberOfThreads 1
+
+# Inizializza geometria e fisica
+/run/initialize
+
+####################################################
+# Set here the CUT and the STEP MAX for the tracking.
+# Suggested values of cut and step
+#
+# Set cuts OUTSIDE the detector
+#
+/run/setCut 1 m
+
+# Set cuts ONLY inside the detector
+#
+/run/setCutForRegion DetectorLog 0.1 mm
+
+/run/setCutForAGivenParticle e- 0.1 mm
+/run/setCutForAGivenParticle e+ 0.1 mm
+/run/setCutForAGivenParticle proton 0.1 mm
+
+#################################################
+# Imposta il fascio di protoni (GPS)
+#################################################
+
+/gps/particle proton
+/gps/pos/type Point
+/gps/pos/centre -15.0 0.0 0.0 cm
+/gps/direction 1.0 0.0 0.0
+
+# ISTOGRAMMA PER PICCO FRA 10 E 15CM
+/gps/ene/type User
+/gps/hist/type energy
+/gps/hist/point 116.744 0.004546
+/gps/hist/point 117.381 0.009167
+/gps/hist/point 118.015 0.009271
+/gps/hist/point 118.646 0.009379
+/gps/hist/point 119.274 0.009490
+/gps/hist/point 119.900 0.009604
+/gps/hist/point 120.523 0.009723
+/gps/hist/point 121.143 0.009846
+/gps/hist/point 121.761 0.009974
+/gps/hist/point 122.376 0.010106
+/gps/hist/point 122.988 0.010243
+/gps/hist/point 123.598 0.010386
+/gps/hist/point 124.206 0.010534
+/gps/hist/point 124.811 0.010689
+/gps/hist/point 125.413 0.010850
+/gps/hist/point 126.014 0.011019
+/gps/hist/point 126.611 0.011195
+/gps/hist/point 127.207 0.011379
+/gps/hist/point 127.800 0.011572
+/gps/hist/point 128.391 0.011775
+/gps/hist/point 128.980 0.011988
+/gps/hist/point 129.566 0.012212
+/gps/hist/point 130.151 0.012449
+/gps/hist/point 130.733 0.012699
+/gps/hist/point 131.313 0.012963
+/gps/hist/point 131.890 0.013244
+/gps/hist/point 132.466 0.013543
+/gps/hist/point 133.040 0.013862
+/gps/hist/point 133.612 0.014203
+/gps/hist/point 134.181 0.014569
+/gps/hist/point 134.749 0.014963
+/gps/hist/point 135.314 0.015389
+/gps/hist/point 135.878 0.015851
+/gps/hist/point 136.440 0.016354
+/gps/hist/point 137.000 0.016905
+/gps/hist/point 137.558 0.017513
+/gps/hist/point 138.114 0.018186
+/gps/hist/point 138.668 0.018939
+/gps/hist/point 139.221 0.019787
+/gps/hist/point 139.771 0.020751
+/gps/hist/point 140.320 0.021863
+/gps/hist/point 140.867 0.023161
+/gps/hist/point 141.412 0.024704
+/gps/hist/point 141.956 0.026579
+/gps/hist/point 142.498 0.028924
+/gps/hist/point 143.038 0.031969
+/gps/hist/point 143.576 0.036145
+/gps/hist/point 144.113 0.042375
+/gps/hist/point 144.648 0.053159
+/gps/hist/point 145.181 0.080025
+/gps/hist/point 145.713 0.123976
+
+###################################################
+#		DETECTOR DESCRIPTION
+########################################################
+# USE THE FOLLOWING FOUR LINES FOR DEFINITION OF PHANTOM
+########################################################
+
+
+/changePhantom/size 20 20 20  cm
+/changePhantom/position 0 0 0 cm
+
+
+###################################################
+# CARATTERISTICHE DEL DETECTOR (TUMORE)
+###################################################
+
+/changeB10/size 5 20 20 cm 
+/changeB10/voxelSize 1 200 200 mm
+
+######## MATERIALE DEL TUMORE
+# ELENCO: soft_tissue, tissue_B10 (soft + solo boro10), tissue_B (soft + Boro)
+
+/changeB10/material tissue_B10
+
+######## POSIZIONE
+
+# Put the detector in the lower left corner of the phantom
+/changeB10/displacement 10 0 0 cm
+
+#########################
+
+/changePhantom/update
+
+#########################
+
+#################################################
+# Avvia la simulazione
+#################################################
+
+# If secondary particles dose & fluence are needed
+/analysis/secondary true
+/analysis/computeLet
+
+/rbe/verbose 2
+/rbe/loadLemTable data/rbe/lem.csv
+/rbe/calculation 1
+/rbe/accumulate 1
+
+/rbe/cellLine ARPE19
+/rbe/doseScale 7777770
+
+/run/printProgress 1250
+/run/beamOn 10000
