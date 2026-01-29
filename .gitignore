@@ -1,0 +1,19 @@
+# File di build
+build/
+bin/
+*.o
+*.so
+*.a
+
+# File di output ROOT
+*.root
+
+# File di output
+*.out
+*.dat
+*.log
+
+# File temporanei
+*~
+*.swp
+*.tmp

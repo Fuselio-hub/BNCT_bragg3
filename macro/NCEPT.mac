@@ -1,0 +1,152 @@
+#################################################
+# Fascio di protoni policromatico per produrre SOBP
+# Direzione lungo +X, punto di emissione fuori dal phantom
+# Obiettivo: misurare la dose assorbita in profondità
+#################################################
+
+# Verbosità
+/control/verbose 1
+/run/verbose 1
+/event/verbose 0
+/tracking/verbose 0
+
+# Aggiunta della fisica 
+
+/Physics/addPhysics BNCT
+
+/run/numberOfThreads 4
+
+# Inizializza geometria e fisica
+/run/initialize
+
+####################################################
+# Set here the CUT and the STEP MAX for the tracking.
+# Suggested values of cut and step
+#
+# Set cuts OUTSIDE the detector
+#
+/run/setCut 1 m
+
+# Set cuts ONLY inside the detector
+#
+/run/setCutForRegion DetectorLog 0.1 mm
+
+/run/setCutForAGivenParticle e- 0.1 mm
+/run/setCutForAGivenParticle e+ 0.1 mm
+/run/setCutForAGivenParticle proton 0.1 mm
+
+#################################################
+# Imposta il fascio di protoni (GPS)
+#################################################
+
+/gps/particle proton
+/gps/pos/type Point
+/gps/pos/centre -17.5 0.0 0.0 cm 
+/gps/direction 1.0 0.0 0.0
+
+# ISTOGRAMMA PER PICCO FRA 2 E 7 CM
+/gps/ene/type User
+/gps/hist/type energy
+/gps/hist/point 48.432 0.004546
+/gps/hist/point 49.741 0.009167
+/gps/hist/point 51.022 0.009271
+/gps/hist/point 52.277 0.009379
+/gps/hist/point 53.508 0.009490
+/gps/hist/point 54.715 0.009604
+/gps/hist/point 55.901 0.009723
+/gps/hist/point 57.066 0.009846
+/gps/hist/point 58.212 0.009974
+/gps/hist/point 59.340 0.010106
+/gps/hist/point 60.450 0.010243
+/gps/hist/point 61.543 0.010386
+/gps/hist/point 62.621 0.010534
+/gps/hist/point 63.683 0.010689
+/gps/hist/point 64.731 0.010850
+/gps/hist/point 65.765 0.011019
+/gps/hist/point 66.785 0.011195
+/gps/hist/point 67.793 0.011379
+/gps/hist/point 68.789 0.011572
+/gps/hist/point 69.772 0.011775
+/gps/hist/point 70.745 0.011988
+/gps/hist/point 71.706 0.012212
+/gps/hist/point 72.657 0.012449
+/gps/hist/point 73.598 0.012699
+/gps/hist/point 74.529 0.012963
+/gps/hist/point 75.450 0.013244
+/gps/hist/point 76.362 0.013543
+/gps/hist/point 77.265 0.013862
+/gps/hist/point 78.159 0.014203
+/gps/hist/point 79.045 0.014569
+/gps/hist/point 79.923 0.014963
+/gps/hist/point 80.793 0.015389
+/gps/hist/point 81.655 0.015851
+/gps/hist/point 82.510 0.016354
+/gps/hist/point 83.357 0.016905
+/gps/hist/point 84.198 0.017513
+/gps/hist/point 85.031 0.018186
+/gps/hist/point 85.858 0.018939
+/gps/hist/point 86.678 0.019787
+/gps/hist/point 87.492 0.020751
+/gps/hist/point 88.299 0.021863
+/gps/hist/point 89.101 0.023161
+/gps/hist/point 89.897 0.024704
+/gps/hist/point 90.686 0.026579
+/gps/hist/point 91.470 0.028924
+/gps/hist/point 92.249 0.031969
+/gps/hist/point 93.022 0.036145
+/gps/hist/point 93.790 0.042375
+/gps/hist/point 94.553 0.053159
+/gps/hist/point 95.310 0.080025
+/gps/hist/point 96.063 0.123976
+
+###################################################
+#		DETECTOR DESCRIPTION
+########################################################
+# USE THE FOLLOWING FOUR LINES FOR DEFINITION OF PHANTOM
+########################################################
+
+
+/changePhantom/size 25 25 25 cm
+/changePhantom/position 0 0 0 cm
+
+
+###################################################
+# CARATTERISTICHE DEL DETECTOR (TUMORE)
+###################################################
+
+/changeB10/size 5 25 25 cm 
+/changeB10/voxelSize 1 250 250 mm
+
+######## MATERIALE DEL TUMORE
+# ELENCO: soft_tissue, Boro10Tissue (soft + solo boro10, 100ppm), BoroTissue (soft + boro reale, 100ppm)
+
+/changeB10/material soft_tissue
+
+######## POSIZIONE
+
+# Put the detector in the lower left corner of the phantom
+/changeB10/displacement 2 0 0 cm
+
+#########################
+
+/changePhantom/update
+
+#########################
+
+#################################################
+# Avvia la simulazione
+#################################################
+
+# If secondary particles dose & fluence are needed
+/analysis/secondary true
+
+/rbe/verbose 1
+/rbe/loadLemTable /home/raffaele/geant4-v11.3.2/workspace/BNCT_bragg3/data/rbe/lem1.csv
+/rbe/calculation 1
+/rbe/accumulate 1
+
+/rbe/cellLine U87
+/rbe/doseScale 7777770
+
+/run/printProgress 50000
+/run/beamOn 1000000
